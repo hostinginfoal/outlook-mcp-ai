@@ -1,0 +1,12 @@
+bin/
+obj/
+dist/
+site/
+tools/.mock_knowledge.json
+__pycache__/
+*.py[cod]
+.vs/
+*.user
+*.suo
+.DS_Store
+Thumbs.db

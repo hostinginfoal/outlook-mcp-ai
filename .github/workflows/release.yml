@@ -1,0 +1,51 @@
+name: Release & Auto-Update
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run automated tests
+        run: python tests/test_outlook.py
+
+      - name: Resolve release tag
+        id: meta
+        shell: bash
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            TAG="${{ github.ref_name }}"
+          else
+            TAG="$(python -c "import sys; sys.path.insert(0, 'tools'); import build_outlook; print('v' + build_outlook.read_build_version()[0])")"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Build Setup EXE, DLL and updates.json
+        run: python tools/build_outlook.py --repo "${{ github.repository }}" --tag "${{ steps.meta.outputs.tag }}" --updates-json dist/updates.json
+
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/InfoalMcpAi-Setup.exe dist/InfoalMcpAi.dll dist/updates.json --clobber
+          else
+            gh release create "$TAG" dist/InfoalMcpAi-Setup.exe dist/InfoalMcpAi.dll dist/updates.json --title "Infoal MCP AI for Outlook $TAG" --generate-notes
+          fi
