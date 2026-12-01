@@ -182,7 +182,7 @@ def write_pages_site(site_dir: Path, updates_data: dict, repo: str = DEFAULT_REP
     <a class="btn" href="{download_url}">Descargar InfoalMcpAi-Setup.exe (v{version})</a>
     <h2>Cómo instalarlo en 3 pasos</h2>
     <ol>
-      <li>Descarga y ejecuta <code>InfoalMcpAi-Setup.exe</code>.</li>
+      <li>Descarga y ejecuta <code>InfoalMcpAi-Setup.exe</code> <em>(si Windows SmartScreen muestra el aviso azul de editor desconocido, pulsa <strong>Más información → Ejecutar de todas formas</strong>)</em>.</li>
       <li>Pulsa <strong>Instalar / Actualizar en Outlook</strong> y configura tu URL MCP y tu API Key de IA.</li>
       <li>Abre o reinicia Microsoft Outlook: verás el grupo <strong>Infoal MCP</strong> en la cinta de opciones.</li>
     </ol>

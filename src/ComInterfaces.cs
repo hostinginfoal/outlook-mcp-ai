@@ -8,36 +8,44 @@ namespace InfoalMcpAi
 {
     [ComImport]
     [Guid("B65AD801-ABAF-11D0-BB8B-00A0C90F2744")]
-    [InterfaceType(ComInterfaceType.InterfaceIsIDispatch)]
+    [TypeLibType(TypeLibTypeFlags.FDual | TypeLibTypeFlags.FDispatchable)]
+    [InterfaceType(ComInterfaceType.InterfaceIsDual)]
     public interface IDTExtensibility2
     {
         [DispId(1)]
         void OnConnection(
-            [MarshalAs(UnmanagedType.IDispatch)] object application,
-            int connectMode,
-            [MarshalAs(UnmanagedType.IDispatch)] object addInInst,
-            ref Array custom);
+            [In, MarshalAs(UnmanagedType.IDispatch)] object application,
+            [In] int connectMode,
+            [In, MarshalAs(UnmanagedType.IDispatch)] object addInInst,
+            [In, MarshalAs(UnmanagedType.SafeArray, SafeArraySubType = VarEnum.VT_VARIANT)] ref Array custom);
 
         [DispId(2)]
-        void OnDisconnection(int removeMode, ref Array custom);
+        void OnDisconnection(
+            [In] int removeMode,
+            [In, MarshalAs(UnmanagedType.SafeArray, SafeArraySubType = VarEnum.VT_VARIANT)] ref Array custom);
 
         [DispId(3)]
-        void OnAddInsUpdate(ref Array custom);
+        void OnAddInsUpdate(
+            [In, MarshalAs(UnmanagedType.SafeArray, SafeArraySubType = VarEnum.VT_VARIANT)] ref Array custom);
 
         [DispId(4)]
-        void OnStartupComplete(ref Array custom);
+        void OnStartupComplete(
+            [In, MarshalAs(UnmanagedType.SafeArray, SafeArraySubType = VarEnum.VT_VARIANT)] ref Array custom);
 
         [DispId(5)]
-        void OnBeginShutdown(ref Array custom);
+        void OnBeginShutdown(
+            [In, MarshalAs(UnmanagedType.SafeArray, SafeArraySubType = VarEnum.VT_VARIANT)] ref Array custom);
     }
 
     [ComImport]
     [Guid("000C0396-0000-0000-C000-000000000046")]
-    [InterfaceType(ComInterfaceType.InterfaceIsIDispatch)]
+    [TypeLibType(TypeLibTypeFlags.FDual | TypeLibTypeFlags.FDispatchable)]
+    [InterfaceType(ComInterfaceType.InterfaceIsDual)]
     public interface IRibbonExtensibility
     {
         [DispId(1)]
-        string GetCustomUI(string ribbonId);
+        [return: MarshalAs(UnmanagedType.BStr)]
+        string GetCustomUI([In, MarshalAs(UnmanagedType.BStr)] string ribbonId);
     }
 
     [ComImport]

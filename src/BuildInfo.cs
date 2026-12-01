@@ -6,15 +6,15 @@ using System.Reflection;
 [assembly: AssemblyDescription("Asistente de correo con IA (Claude, Gemini, OpenAI) conectado a tu servidor MCP.")]
 [assembly: AssemblyCompany("Infoal")]
 [assembly: AssemblyProduct("Infoal MCP AI")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
 
 namespace InfoalMcpAi
 {
     public static class BuildInfo
     {
-        public const string Version = "1.0.0";
-        public const string AssemblyVersionFourPart = "1.0.0.0";
+        public const string Version = "1.0.1";
+        public const string AssemblyVersionFourPart = "1.0.1.0";
         public const string AddInGuid = "D7E91A44-8C3A-4F62-9E51-7B2C84D10F93";
         public const string ProgId = "InfoalMcpAi.Connect";
         public const string FriendlyName = "Infoal MCP AI";

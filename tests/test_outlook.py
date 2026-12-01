@@ -76,8 +76,91 @@ class InfoalMcpOutlookTests(unittest.TestCase):
 $ErrorActionPreference = 'Stop'
 [Reflection.Assembly]::LoadFrom('{self.dll_path.as_posix()}') | Out-Null
 
-# 1. Ribbon XML para los 3 contextos de Outlook
+# 1. Ribbon XML y prueba nativa de vtable COM (exactamente igual que OUTLOOK.EXE en C++)
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+
+public static class NativeComVtableTester
+{{
+    [DllImport("oleaut32.dll")]
+    private static extern IntPtr SafeArrayCreateVector(ushort vt, int lLbound, uint cElements);
+
+    [DllImport("oleaut32.dll")]
+    private static extern int SafeArrayDestroy(IntPtr psa);
+
+    [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+    private delegate int OnConnectionDelegate(IntPtr thisPtr, IntPtr app, int mode, IntPtr addInInst, ref IntPtr psaCustom);
+
+    [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+    private delegate int GetCustomUiDelegate(
+        IntPtr thisPtr,
+        [MarshalAs(UnmanagedType.BStr)] string ribbonId,
+        [MarshalAs(UnmanagedType.BStr)] out string xmlOut);
+
+    public static string VerifyDualVtables(object connectObj)
+    {{
+        IntPtr pUnk = Marshal.GetIUnknownForObject(connectObj);
+        try
+        {{
+            Guid iidExt = new Guid("B65AD801-ABAF-11D0-BB8B-00A0C90F2744");
+            IntPtr pExt;
+            int hr = Marshal.QueryInterface(pUnk, ref iidExt, out pExt);
+            if (hr != 0 || pExt == IntPtr.Zero) throw new Exception("QueryInterface IDTExtensibility2 falló: " + hr);
+            try
+            {{
+                IntPtr vtblExt = Marshal.ReadIntPtr(pExt);
+                IntPtr fnOnConn = Marshal.ReadIntPtr(vtblExt, 7 * IntPtr.Size);
+                OnConnectionDelegate onConn = (OnConnectionDelegate)Marshal.GetDelegateForFunctionPointer(fnOnConn, typeof(OnConnectionDelegate));
+                IntPtr psa = SafeArrayCreateVector(12, 0, 0);
+                try
+                {{
+                    int hrConn = onConn(pExt, IntPtr.Zero, 1, IntPtr.Zero, ref psa);
+                    if (hrConn != 0) throw new Exception("vtable slot 7 OnConnection devolvió HRESULT: " + hrConn);
+                }}
+                finally
+                {{
+                    if (psa != IntPtr.Zero) SafeArrayDestroy(psa);
+                }}
+            }}
+            finally
+            {{
+                Marshal.Release(pExt);
+            }}
+
+            Guid iidRib = new Guid("000C0396-0000-0000-C000-000000000046");
+            IntPtr pRib;
+            hr = Marshal.QueryInterface(pUnk, ref iidRib, out pRib);
+            if (hr != 0 || pRib == IntPtr.Zero) throw new Exception("QueryInterface IRibbonExtensibility falló: " + hr);
+            try
+            {{
+                IntPtr vtblRib = Marshal.ReadIntPtr(pRib);
+                IntPtr fnGetUi = Marshal.ReadIntPtr(vtblRib, 7 * IntPtr.Size);
+                GetCustomUiDelegate getUi = (GetCustomUiDelegate)Marshal.GetDelegateForFunctionPointer(fnGetUi, typeof(GetCustomUiDelegate));
+                string xml;
+                int hrUi = getUi(pRib, "Microsoft.Outlook.Explorer", out xml);
+                if (hrUi != 0 || string.IsNullOrEmpty(xml)) throw new Exception("vtable slot 7 GetCustomUI falló: " + hrUi);
+                return xml;
+            }}
+            finally
+            {{
+                Marshal.Release(pRib);
+            }}
+        }}
+        finally
+        {{
+            Marshal.Release(pUnk);
+        }}
+    }}
+}}
+'@
+
 $connect = New-Object InfoalMcpAi.Connect
+$vtableXml = [NativeComVtableTester]::VerifyDualVtables($connect)
+if (-not $vtableXml.Contains('btnExplorerReplyAi')) {{ throw "vtable GetCustomUI no devolvió el botón esperado" }}
+$imgObj = $connect.GetButtonImage($null)
+if ($imgObj -eq $null) {{ throw "GetButtonImage devolvió null" }}
+
 foreach ($rid in @('Microsoft.Outlook.Explorer', 'Microsoft.Outlook.Mail.Read', 'Microsoft.Outlook.Mail.Compose')) {{
     $xmlText = $connect.GetCustomUI($rid)
     if ([string]::IsNullOrWhiteSpace($xmlText)) {{ throw "XML vacío para $rid" }}

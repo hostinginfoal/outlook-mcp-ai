@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Text;
 using Microsoft.Win32;
 
 namespace InfoalMcpAi.Installation
@@ -172,12 +173,52 @@ namespace InfoalMcpAi.Installation
                                 doNotDisable.SetValue(BuildInfo.ProgId, 1, RegistryValueKind.DWord);
                             }
                         }
+
+                        ClearResiliencyBlockEntries(
+                            hkcu,
+                            string.Format(@"Software\Microsoft\Office\{0}\Outlook\Resiliency\DisabledItems", ver));
+                        ClearResiliencyBlockEntries(
+                            hkcu,
+                            string.Format(@"Software\Microsoft\Office\{0}\Outlook\Resiliency\CrashingAddinList", ver));
                     }
                     catch
                     {
                         // Ignorar si no existe esa versión de Office
                     }
                 }
+            }
+        }
+
+        private static void ClearResiliencyBlockEntries(RegistryKey hkcu, string subKeyPath)
+        {
+            try
+            {
+                using (RegistryKey key = hkcu.OpenSubKey(subKeyPath, true))
+                {
+                    if (key == null)
+                    {
+                        return;
+                    }
+                    string[] valueNames = key.GetValueNames();
+                    for (int i = 0; i < valueNames.Length; i++)
+                    {
+                        string valName = valueNames[i];
+                        byte[] raw = key.GetValue(valName) as byte[];
+                        if (raw != null && raw.Length > 0)
+                        {
+                            string decodedUnicode = Encoding.Unicode.GetString(raw);
+                            string decodedAscii = Encoding.ASCII.GetString(raw);
+                            if (decodedUnicode.IndexOf("infoalmcpai", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                decodedAscii.IndexOf("infoalmcpai", StringComparison.OrdinalIgnoreCase) >= 0)
+                            {
+                                key.DeleteValue(valName, false);
+                            }
+                        }
+                    }
+                }
+            }
+            catch
+            {
             }
         }
 

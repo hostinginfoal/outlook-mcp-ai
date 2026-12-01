@@ -16,19 +16,12 @@ namespace InfoalMcpAi
         private const int OlMailClass = 43;
 
         private dynamic _application;
-        private IRibbonUI _ribbon;
+        private object _ribbon;
 
         public void OnConnection(object application, int connectMode, object addInInst, ref Array custom)
         {
             _application = application;
             BuildInfo.EnsureTls();
-            try
-            {
-                Application.EnableVisualStyles();
-            }
-            catch
-            {
-            }
         }
 
         public void OnDisconnection(int removeMode, ref Array custom)
@@ -153,12 +146,28 @@ namespace InfoalMcpAi
             return null;
         }
 
-        public void OnRibbonLoad(IRibbonUI ribbonUi)
+        public void OnRibbonLoad(object ribbonUi)
         {
             _ribbon = ribbonUi;
         }
 
-        public object GetButtonImage(IRibbonControl control)
+        private static object GetRibbonContext(object control)
+        {
+            if (control == null)
+            {
+                return null;
+            }
+            try
+            {
+                return ((dynamic)control).Context;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        public object GetButtonImage(object control)
         {
             try
             {
@@ -170,7 +179,7 @@ namespace InfoalMcpAi
             }
         }
 
-        public void OnOpenSettings(IRibbonControl control)
+        public void OnOpenSettings(object control)
         {
             try
             {
@@ -211,7 +220,7 @@ namespace InfoalMcpAi
             return false;
         }
 
-        public void OnExplorerReplyWithAi(IRibbonControl control)
+        public void OnExplorerReplyWithAi(object control)
         {
             try
             {
@@ -220,9 +229,8 @@ namespace InfoalMcpAi
                     return;
                 }
 
-                dynamic explorer = (control != null && control.Context != null)
-                    ? control.Context
-                    : _application.ActiveExplorer();
+                object ctx = GetRibbonContext(control);
+                dynamic explorer = ctx ?? _application.ActiveExplorer();
                 if (explorer == null)
                 {
                     return;
@@ -259,7 +267,7 @@ namespace InfoalMcpAi
             }
         }
 
-        public void OnReadInspectorReplyWithAi(IRibbonControl control)
+        public void OnReadInspectorReplyWithAi(object control)
         {
             try
             {
@@ -268,9 +276,8 @@ namespace InfoalMcpAi
                     return;
                 }
 
-                dynamic inspector = (control != null && control.Context != null)
-                    ? control.Context
-                    : _application.ActiveInspector();
+                object ctx = GetRibbonContext(control);
+                dynamic inspector = ctx ?? _application.ActiveInspector();
                 if (inspector == null)
                 {
                     return;
@@ -291,7 +298,7 @@ namespace InfoalMcpAi
             }
         }
 
-        public void OnComposeInspectorReviseWithAi(IRibbonControl control)
+        public void OnComposeInspectorReviseWithAi(object control)
         {
             try
             {
@@ -300,9 +307,8 @@ namespace InfoalMcpAi
                     return;
                 }
 
-                dynamic inspector = (control != null && control.Context != null)
-                    ? control.Context
-                    : _application.ActiveInspector();
+                object ctx = GetRibbonContext(control);
+                dynamic inspector = ctx ?? _application.ActiveInspector();
                 if (inspector == null)
                 {
                     return;
@@ -323,7 +329,7 @@ namespace InfoalMcpAi
             }
         }
 
-        public void OnInlineReviseWithAi(IRibbonControl control)
+        public void OnInlineReviseWithAi(object control)
         {
             try
             {
@@ -332,9 +338,8 @@ namespace InfoalMcpAi
                     return;
                 }
 
-                dynamic explorer = (control != null && control.Context != null)
-                    ? control.Context
-                    : _application.ActiveExplorer();
+                object ctx = GetRibbonContext(control);
+                dynamic explorer = ctx ?? _application.ActiveExplorer();
                 if (explorer == null)
                 {
                     return;

@@ -25,7 +25,7 @@ Complemento para **Microsoft Outlook Clásico en Windows** (Office 2016, 2019, 2
 - **Página de descarga**: https://hostinginfoal.github.io/outlook-mcp-ai/
 - **Instalador directo (`.exe`)**: https://github.com/hostinginfoal/outlook-mcp-ai/releases/latest/download/InfoalMcpAi-Setup.exe
 
-1. Descarga y ejecuta `InfoalMcpAi-Setup.exe` y pulsa **Instalar / Actualizar en Outlook**.
+1. Descarga y ejecuta `InfoalMcpAi-Setup.exe` *(si Windows SmartScreen muestra un aviso azul de editor desconocido, pulsa **Más información → Ejecutar de todas formas**)* y pulsa **Instalar / Actualizar en Outlook**.
 2. En la ventana de **Configuración** que se abrirá al finalizar, introduce la URL de tu MCP, pega la API Key de tu proveedor de IA, pulsa **Cargar modelos de la API**, elige el modelo por defecto y guarda.
 3. Abre (o reinicia si ya estaba abierto) **Microsoft Outlook** (versión clásica de escritorio): verás el grupo **Infoal MCP** en la cinta de opciones.
 
